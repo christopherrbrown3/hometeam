@@ -1,9 +1,14 @@
 import { z } from 'zod'
 
+const optionalVapidPublicKey = z.preprocess(
+  (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+  z.string().trim().min(1).optional(),
+)
+
 const appEnvironmentSchema = z.object({
   VITE_SUPABASE_URL: z.string().url(),
   VITE_SUPABASE_PUBLISHABLE_KEY: z.string().trim().min(1),
-  VITE_VAPID_PUBLIC_KEY: z.string().trim().min(1).optional(),
+  VITE_VAPID_PUBLIC_KEY: optionalVapidPublicKey,
 })
 
 export type AppEnvironment = z.infer<typeof appEnvironmentSchema>
